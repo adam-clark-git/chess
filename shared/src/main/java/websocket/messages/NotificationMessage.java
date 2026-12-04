@@ -2,9 +2,9 @@ package websocket.messages;
 
 public class NotificationMessage extends ServerMessage {
     private String message;
-    public NotificationMessage(String notification) {
+    public NotificationMessage(String message) {
         super(ServerMessageType.NOTIFICATION);
-        this.notification = notification;
+        this.message = message;
     }
 
     public String getMessage() {
