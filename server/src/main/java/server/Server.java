@@ -7,6 +7,7 @@ import server.exceptions.*;
 import server.handlers.ClearHandler;
 import server.handlers.GameHandler;
 import server.handlers.UserHandler;
+import server.handlers.WebSocketHandler;
 import service.ClearService;
 import service.GameService;
 import service.UserService;
@@ -35,6 +36,7 @@ public class Server {
         UserHandler userHandler = new UserHandler(new UserService(userDAO, authDAO));
         GameHandler gameHandler = new GameHandler(new GameService(userDAO, authDAO, gameDAO));
         ClearHandler clearHandler = new ClearHandler(new ClearService(userDAO, authDAO, gameDAO));
+        WebSocketHandler webSocketHandler = new WebSocketHandler();
 
         javalin.post("/user", userHandler::registerUser);
         javalin.post("/session", userHandler::loginUser);
@@ -43,6 +45,12 @@ public class Server {
         javalin.get("/game", gameHandler::listGames);
         javalin.post("/game", gameHandler::createGame);
         javalin.put("/game", gameHandler::joinGame);
+
+        javalin.ws("/ws",  ws -> {
+            ws.onConnect(webSocketHandler);
+            ws.onMessage(webSocketHandler);
+            ws.onClose(webSocketHandler);
+        });
 
         javalin.delete("/db", clearHandler::clear);
 
