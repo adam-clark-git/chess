@@ -4,7 +4,7 @@ package websocket.messages;
 public class ErrorMessage extends ServerMessage {
     private String error;
     public ErrorMessage(String error) {
-        super(ServerMessageType.LOAD_GAME);
+        super(ServerMessageType.ERROR);
         this.error = error;
     }
 
