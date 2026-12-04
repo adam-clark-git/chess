@@ -113,17 +113,18 @@ public class ClientMain {
                 try {
                     ChessGame.TeamColor color = ChessGame.TeamColor.valueOf(tokens[2].toUpperCase());
                     int gameNum = Integer.parseInt(tokens[1])-1;
-                    if (gameNum < games.size()) {
+                    if (gameNum < games.size() && gameNum >= 0) {
                         facade.joinGame(authToken, color, games.get(gameNum).gameID());
                         System.out.println("Game joined.");
+                        printBoard(games.get(gameNum).game().getBoard(), color);
                     } else {
-                        System.out.println("No game at that id");
+                        System.out.println("Error: No game at that id");
                     }
 
                 } catch (ResponseException e) {
                     System.out.println(e.getMessage());
                 } catch (IllegalArgumentException e) {
-                    System.out.println("Color must be white or black.");
+                    System.out.println("Error: Join must match the format: join <ID> <WHITE|BLACK>");
                 }
             }
         }
@@ -131,15 +132,18 @@ public class ClientMain {
             if (tokens.length < 2) {
                 System.out.println("Error: Missing details");
             }
-            int gameNum = Integer.parseInt(tokens[1])-1;
-            if (gameNum < games.size()) {
-                GameData game = games.get(gameNum);
-                printBoard(game.game().getBoard(), ChessGame.TeamColor.WHITE);
-                System.out.println("^ White, V Black");
-                printBoard(game.game().getBoard(), ChessGame.TeamColor.BLACK);
-            }
-            else {
-                System.out.println("Err: no game in list.");
+            try {
+                int gameNum = Integer.parseInt(tokens[1]) - 1;
+                if (gameNum < games.size() && gameNum >= 0) {
+                    GameData game = games.get(gameNum);
+                    printBoard(game.game().getBoard(), ChessGame.TeamColor.WHITE);
+                    System.out.println("^ White, V Black");
+                    printBoard(game.game().getBoard(), ChessGame.TeamColor.BLACK);
+                } else {
+                    System.out.println("Error: no game in list.");
+                }
+            } catch (NumberFormatException e) {
+                System.out.println("Error: Observe must match the format: observe <ID> ");
             }
         }
         else if (command.equals("list")) {
