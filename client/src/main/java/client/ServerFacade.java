@@ -83,6 +83,13 @@ public class ServerFacade {
     }
     public void leave(String authToken, int gameID) throws ResponseException {
         sendCommand(new UserGameCommand(UserGameCommand.CommandType.LEAVE, authToken, gameID));
+        try {
+            communicator.close();
+        } catch (IOException e) {
+            throw new ResponseException("Could not close.");
+        } finally {
+            communicator = null;
+        }
     }
 
 
