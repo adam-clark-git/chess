@@ -1,6 +1,8 @@
 package service;
 
 import chess.ChessGame;
+import chess.ChessMove;
+import chess.InvalidMoveException;
 import dataaccess.AuthDAO;
 import dataaccess.GameDAO;
 import model.AuthData;
@@ -10,6 +12,7 @@ import server.exceptions.AuthException;
 import server.exceptions.DataAccessException;
 import server.exceptions.GameNotFoundException;
 import service.helper.GameplayHelper;
+import service.helper.MoveResult;
 
 public class GameplayService {
     private final AuthDAO authDAO;
@@ -63,6 +66,55 @@ public class GameplayService {
 
 
         return username;
+    }
+    public MoveResult makeMove(String authToken, int gameID, ChessMove move) throws DataAccessException {
+        var result = verifyGame(authToken, gameID);
+        String username = result.username();
+        GameData game = result.game();
+        ChessGame trueGame = game.game();
+        if (!username.equals(game.whiteUsername()) && !username.equals(game.blackUsername())) {
+            throw new DataAccessException("Observers can't make a move");
+        }
+        if (game.game().isGameOver()) {
+            throw new DataAccessException("Game is already over");
+        }
+        String opponent;
+        if (username.equals(game.blackUsername())) {
+            opponent = game.whiteUsername();
+            if (trueGame.getTeamTurn().equals(ChessGame.TeamColor.WHITE)) {
+                throw new DataAccessException("It is not your turn");
+            }
+        }
+        else  {
+            opponent = game.blackUsername();
+            if (trueGame.getTeamTurn().equals(ChessGame.TeamColor.BLACK)) {
+                throw new DataAccessException("It is not your turn");
+            }
+        }
+
+
+        try {
+            trueGame.makeMove(move);
+        } catch (InvalidMoveException e) {
+            throw new DataAccessException("Move is invalid");
+        }
+
+
+        String status = "normal";
+        if (trueGame.isInCheck(trueGame.getTeamTurn())) {
+            status = "check";
+        }
+        if (trueGame.isInStalemate(trueGame.getTeamTurn()) ) {
+            trueGame.setGameOver(true);
+            status = "stalemate";
+        }
+        if (trueGame.isInCheckmate(trueGame.getTeamTurn())) {
+            trueGame.setGameOver(true);
+            status = "checkmate";
+        }
+        GameData newGame = new GameData(gameID, game.whiteUsername(), game.blackUsername(), game.gameName(), trueGame);
+        gameDAO.updateGame(newGame);
+        return new MoveResult(username, trueGame, opponent, status);
     }
     private GameplayHelper verifyGame(String authToken, int gameID) throws DataAccessException {
         AuthData auth = authDAO.checkAuth(authToken);
