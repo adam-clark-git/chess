@@ -24,16 +24,11 @@ public class WebSocketHandler {
         // Change later
         try {
             UserGameCommand command = gson.fromJson(ctx.message(), UserGameCommand.class);
-            if (command.getCommandType() == UserGameCommand.CommandType.MAKE_MOVE) {
-                command = gson.fromJson(ctx.message(), MakeMoveCommand.class);
-            }
             switch (command.getCommandType()) {
                 case CONNECT -> connect(command, ctx);
-                case MAKE_MOVE -> {
-                    /*MakeMoveCommand movecommand = (MakeMoveCommand) command;
-                    service.makeMove(movecommand.getAuthToken(), movecommand.getGameID(),movecommand.getMove()); */}
+                case MAKE_MOVE -> {makeMove(command, ctx);}
                 case LEAVE -> {leave(command, ctx);}
-                case RESIGN -> { /* later */ }
+                case RESIGN -> {resign(command, ctx);}
             }
         } catch (Exception e) {
             ctx.send(gson.toJson(new ErrorMessage("Error: " + e.getMessage())));
@@ -51,6 +46,16 @@ public class WebSocketHandler {
         connections.remove(command.getGameID(), ctx);
         String text = result + " left the game.";
         connections.broadcast(command.getGameID(), ctx, gson.toJson(new NotificationMessage(text)));
+    }
+    private void resign(UserGameCommand command, WsMessageContext ctx) throws DataAccessException {
+        String result = service.resign(command.getAuthToken(), command.getGameID());
+        String text = result + " resigned.";
+        connections.broadcast(command.getGameID(), ctx, gson.toJson(new NotificationMessage(text)));
+    }
+    private void makeMove(UserGameCommand command, WsMessageContext ctx) throws DataAccessException {
+        command = gson.fromJson(ctx.message(), MakeMoveCommand.class);
+        MakeMoveCommand movecommand = (MakeMoveCommand) command;
+        service.makeMove(movecommand.getAuthToken(), movecommand.getGameID(), movecommand.getMove());
     }
     public void handleClose(WsCloseContext ctx) {
         connections.remove(ctx);
