@@ -46,6 +46,24 @@ public class GameplayService {
         gameDAO.updateGame(newGame);
         return username;
     }
+    public String resign(String authToken, int gameID) throws DataAccessException {
+        var result = verifyGame(authToken, gameID);
+        String username = result.username();
+        GameData game = result.game();
+        if (!username.equals(game.whiteUsername()) && !username.equals(game.blackUsername())) {
+            throw new DataAccessException("Observers can't resign");
+        }
+        if (game.game().isGameOver()) {
+            throw new DataAccessException("Game is already over");
+        }
+        ChessGame chessGame = game.game();
+        chessGame.setGameOver(true);
+        GameData newGame = new GameData(game.gameID(), game.whiteUsername(),game.blackUsername(),game.gameName(),chessGame);
+        gameDAO.updateGame(newGame);
+
+
+        return username;
+    }
     private GameplayHelper verifyGame(String authToken, int gameID) throws DataAccessException {
         AuthData auth = authDAO.checkAuth(authToken);
         if (auth == null) {
