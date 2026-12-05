@@ -1,8 +1,10 @@
 package client;
 import chess.ChessGame;
+import chess.ChessMove;
 import com.google.gson.Gson;
 import model.AuthData;
 import model.endpoints.*;
+import websocket.commands.MakeMoveCommand;
 import websocket.commands.UserGameCommand;
 
 import java.io.IOException;
@@ -72,6 +74,9 @@ public class ServerFacade {
             throw new ResponseException("Could not connect to the game.");
         }
         sendCommand(new UserGameCommand(UserGameCommand.CommandType.CONNECT, authToken, gameID));
+    }
+    public void makeMove(String authToken, int gameID, ChessMove move) throws ResponseException {
+        sendCommand(new MakeMoveCommand(authToken,gameID,move));
     }
     public void resign(String authToken, int gameID) throws ResponseException {
         sendCommand(new UserGameCommand(UserGameCommand.CommandType.RESIGN, authToken, gameID));
