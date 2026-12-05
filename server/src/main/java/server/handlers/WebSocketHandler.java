@@ -30,8 +30,8 @@ public class WebSocketHandler {
             switch (command.getCommandType()) {
                 case CONNECT -> connect(command, ctx);
                 case MAKE_MOVE -> {
-                    MakeMoveCommand movecommand = (MakeMoveCommand) command;
-                    service.makeMove(movecommand.getAuthToken(), movecommand.getGameID(),movecommand.getMove()); }
+                    /*MakeMoveCommand movecommand = (MakeMoveCommand) command;
+                    service.makeMove(movecommand.getAuthToken(), movecommand.getGameID(),movecommand.getMove()); */}
                 case LEAVE -> { /* later */ }
                 case RESIGN -> { /* later */ }
             }
@@ -44,6 +44,12 @@ public class WebSocketHandler {
         connections.add(command.getGameID(), ctx);
         ctx.send(gson.toJson(new LoadGameMessage(result.game())));
         String text = result.username() + " joined as " + result.role();
+        connections.broadcast(command.getGameID(), ctx, gson.toJson(new NotificationMessage(text)));
+    }
+    private void leave(UserGameCommand command, WsMessageContext ctx) throws DataAccessException {
+        String result = service.leave(command.getAuthToken(), command.getGameID());
+        connections.remove(command.getGameID(), ctx);
+        String text = result + " left the game.";
         connections.broadcast(command.getGameID(), ctx, gson.toJson(new NotificationMessage(text)));
     }
     public void handleClose(WsCloseContext ctx) {
