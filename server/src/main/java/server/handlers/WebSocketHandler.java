@@ -32,7 +32,7 @@ public class WebSocketHandler {
                 case MAKE_MOVE -> {
                     /*MakeMoveCommand movecommand = (MakeMoveCommand) command;
                     service.makeMove(movecommand.getAuthToken(), movecommand.getGameID(),movecommand.getMove()); */}
-                case LEAVE -> { /* later */ }
+                case LEAVE -> {leave(command, ctx);}
                 case RESIGN -> { /* later */ }
             }
         } catch (Exception e) {
