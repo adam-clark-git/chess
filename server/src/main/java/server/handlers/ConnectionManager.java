@@ -32,7 +32,7 @@ public class ConnectionManager {
             return;
         }
         for (WsContext connection : game) {
-            if (connection.session.isOpen() && !connection.equals(exclude)) {
+            if (connection.session.isOpen() && (exclude == null || !connection.equals(exclude))) {
                 connection.send(Json);
             }
         }
