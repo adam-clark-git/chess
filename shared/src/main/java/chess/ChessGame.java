@@ -243,7 +243,7 @@ public class ChessGame {
     }
     public boolean isGameOver() { return gameOver;}
 
-    public boolean setGameOver(boolean status) {
+    public void setGameOver(boolean status) {
         gameOver = status;
     }
 }
