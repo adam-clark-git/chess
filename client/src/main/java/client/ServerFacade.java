@@ -65,6 +65,14 @@ public class ServerFacade {
         receiveResponse(result, null);
     }
 
+    public void connect(String authToken, int gameID, ServerMessageObserver observer) throws ResponseException {
+        try {
+            communicator = new WebsocketCommunicator(wsUrl, observer);
+        } catch (Exception e) {
+            throw new ResponseException("Could not connect to the game.");
+        }
+        sendCommand(new UserGameCommand(UserGameCommand.CommandType.CONNECT, authToken, gameID));
+    }
     public void resign(String authToken, int gameID) throws ResponseException {
         sendCommand(new UserGameCommand(UserGameCommand.CommandType.RESIGN, authToken, gameID));
     }
