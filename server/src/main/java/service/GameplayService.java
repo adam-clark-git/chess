@@ -24,10 +24,10 @@ public class GameplayService {
         GameData game =  result.game();
 
         String role = "observer";
-        if (game.whiteUsername().equals(username)) {
+        if (username.equals(game.whiteUsername())) {
             role = "white";
         }
-        else if (game.blackUsername().equals(username)) {
+        else if (username.equals(game.blackUsername())) {
             role = "black";
         }
         return new ConnectResult(username, game.game(), role);
@@ -37,10 +37,10 @@ public class GameplayService {
         String username = result.username();
         GameData game =  result.game();
         GameData newGame = new GameData(game.gameID(),game.whiteUsername(),game.blackUsername(),game.gameName(),game.game());
-        if (game.whiteUsername().equals(username)) {
+        if (username.equals(game.whiteUsername())) {
             newGame = new GameData(game.gameID(), null,game.blackUsername(),game.gameName(),game.game());
         }
-        else if (game.blackUsername().equals(username)) {
+        else if (username.equals(game.blackUsername())) {
             newGame = new GameData(game.gameID(),game.whiteUsername(), null,game.gameName(),game.game());
         }
         gameDAO.updateGame(newGame);
