@@ -20,6 +20,12 @@ public class ConnectionManager {
             game.remove(ctx);
         }
     }
+    public void remove(int gameID, WsContext ctx) {
+        Set<WsContext> game = games.get(gameID);
+        if (game != null) {
+            game.remove(ctx);
+        }
+    }
     public void broadcast(int gameID, WsContext exclude, String Json) {
         Set<WsContext> game = games.get(gameID);
         if (game == null) {
