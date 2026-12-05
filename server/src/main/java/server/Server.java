@@ -47,9 +47,9 @@ public class Server {
         javalin.put("/game", gameHandler::joinGame);
 
         javalin.ws("/ws",  ws -> {
-            ws.onConnect(webSocketHandler);
-            ws.onMessage(webSocketHandler);
-            ws.onClose(webSocketHandler);
+            ws.onConnect(webSocketHandler::handleConnect);
+            ws.onMessage(webSocketHandler::handleMessage);
+            ws.onClose(webSocketHandler::handleClose);
         });
 
         javalin.delete("/db", clearHandler::clear);
