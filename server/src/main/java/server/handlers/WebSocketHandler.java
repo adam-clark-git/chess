@@ -5,6 +5,7 @@ import io.javalin.websocket.*;
 import model.endpoints.ConnectResult;
 import server.exceptions.DataAccessException;
 import service.GameplayService;
+import service.helper.MoveResult;
 import websocket.commands.MakeMoveCommand;
 import websocket.commands.UserGameCommand;
 import websocket.messages.*;
@@ -26,7 +27,7 @@ public class WebSocketHandler {
             UserGameCommand command = gson.fromJson(ctx.message(), UserGameCommand.class);
             switch (command.getCommandType()) {
                 case CONNECT -> connect(command, ctx);
-                case MAKE_MOVE -> {makeMove(command, ctx);}
+                case MAKE_MOVE -> {makeMove(ctx);}
                 case LEAVE -> {leave(command, ctx);}
                 case RESIGN -> {resign(command, ctx);}
             }
@@ -50,12 +51,27 @@ public class WebSocketHandler {
     private void resign(UserGameCommand command, WsMessageContext ctx) throws DataAccessException {
         String result = service.resign(command.getAuthToken(), command.getGameID());
         String text = result + " resigned.";
-        connections.broadcast(command.getGameID(), ctx, gson.toJson(new NotificationMessage(text)));
+        connections.broadcast(command.getGameID(), null, gson.toJson(new NotificationMessage(text)));
     }
-    private void makeMove(UserGameCommand command, WsMessageContext ctx) throws DataAccessException {
-        command = gson.fromJson(ctx.message(), MakeMoveCommand.class);
-        MakeMoveCommand movecommand = (MakeMoveCommand) command;
-        service.makeMove(movecommand.getAuthToken(), movecommand.getGameID(), movecommand.getMove());
+    private void makeMove(WsMessageContext ctx) throws DataAccessException {
+        MakeMoveCommand movecommand = gson.fromJson(ctx.message(), MakeMoveCommand.class);
+        MoveResult result = service.makeMove(movecommand.getAuthToken(), movecommand.getGameID(), movecommand.getMove());
+        connections.broadcast(movecommand.getGameID(), null, gson.toJson(new LoadGameMessage(result.game())));
+        String text = result.username() + " moved " + movecommand.getMove().toString() + ".";
+        connections.broadcast(movecommand.getGameID(), ctx, gson.toJson(new NotificationMessage(text)));
+        text = null;
+        if (result.status().equals("check")) {
+            text = result.opponentName() + " is in Check.";
+        } else if (result.status().equals("stalemate")) {
+            text = result.opponentName() + " is in Stalemate.";
+        } else if (result.status().equals("checkmate")) {
+            text = result.opponentName() + " is in Checkmate.";
+        }
+        if (text != null) {
+            connections.broadcast(movecommand.getGameID(), null, gson.toJson(new NotificationMessage(text)));
+        }
+
+
     }
     public void handleClose(WsCloseContext ctx) {
         connections.remove(ctx);
