@@ -3,6 +3,7 @@ import chess.ChessGame;
 import com.google.gson.Gson;
 import model.AuthData;
 import model.endpoints.*;
+import websocket.commands.UserGameCommand;
 
 import java.io.IOException;
 import java.net.URI;
@@ -15,10 +16,13 @@ import java.util.Map;
 
 public class ServerFacade {
     private final String serverUrl;
+    private final String wsUrl;
+    private WebsocketCommunicator communicator;
     private final Gson gson = new Gson();
     private static final HttpClient CLIENT = HttpClient.newHttpClient();
     public ServerFacade(int port) {
         serverUrl = "http://localhost:" + port;
+        wsUrl = "ws://localhost:" + port + "/ws";
     }
 
     public RegisterResult register(String username, String password, String email)  throws ResponseException {
@@ -61,6 +65,18 @@ public class ServerFacade {
         receiveResponse(result, null);
     }
 
+    public void resign(String authToken, int gameID) throws ResponseException {
+        sendCommand(new UserGameCommand(UserGameCommand.CommandType.RESIGN, authToken, gameID));
+    }
+
+
+    private void sendCommand(UserGameCommand command) throws ResponseException {
+        try {
+            communicator.send(command);
+        } catch (Exception e) {
+            throw new ResponseException("Could not reach the server.");
+        }
+    }
     private static HttpResponse<String> sendRequest(String url, String method, String body, String authToken)
             throws ResponseException {
         try {
