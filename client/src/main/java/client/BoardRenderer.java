@@ -1,11 +1,9 @@
 package client;
 
-import chess.ChessBoard;
-import chess.ChessGame;
-import chess.ChessPiece;
-import chess.ChessPosition;
+import chess.*;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 import static ui.EscapeSequences.*;
@@ -15,15 +13,44 @@ public class BoardRenderer {
         List<String> letters = new ArrayList<>(List.of("a","b","c","d","e","f","g","h"));
         for (int i = 0; i <= 9; i++) {
             for (int j = 0; j <= 9; j++) {
-                printPosition(i,j,board,color,letters);
+                printPosition(i,j,board,color,letters, false);
             }
             System.out.println();
         }
         System.out.print(RESET_BG_COLOR);
     }
-    static void printPosition(int i, int j, ChessBoard board, ChessGame.TeamColor color, List<String> letters) {
+    static void printHighlightBoard(ChessBoard board, ChessGame.TeamColor color, Collection<ChessMove> moves) {
+        Collection<ChessPosition> positions = new ArrayList<ChessPosition>();
+        for (ChessMove move : moves) {
+            positions.add(move.getEndPosition());
+        }
+        List<String> letters = new ArrayList<>(List.of("a","b","c","d","e","f","g","h"));
+        for (int i = 0; i <= 9; i++) {
+            for (int j = 0; j <= 9; j++) {
+                boolean highlight = false;
+                for (ChessPosition position : positions) {
+                    if (color.equals(ChessGame.TeamColor.BLACK)) {
+                        if (i == position.getRow() && 9-j == position.getColumn()) {
+                            highlight = true;
+                        }
+                    } else {
+                        if (9-i == position.getRow() && j == position.getColumn()) {
+                            highlight = true;
+                        }
+                    }
+                }
+                printPosition(i,j,board,color,letters, highlight);
+            }
+            System.out.println();
+        }
+        System.out.print(RESET_BG_COLOR);
+    }
+    private static void printPosition(int i, int j, ChessBoard board, ChessGame.TeamColor color, List<String> letters, boolean highlight) {
         if (i > 0 && i < 9 && j > 0 && j < 9) {
-            if ((i + j) % 2 == 0) {
+            if (highlight) {
+                System.out.print(SET_BG_COLOR_YELLOW);
+            }
+            else if ((i + j) % 2 == 0) {
                 System.out.print(SET_BG_COLOR_WHITE);
             } else {
                 System.out.print(SET_BG_COLOR_BLACK);
@@ -54,7 +81,7 @@ public class BoardRenderer {
         }
 
     }
-    static String translatePiece(ChessPiece piece) {
+    private static String translatePiece(ChessPiece piece) {
         if (piece == null) {
             return EMPTY;
         }
