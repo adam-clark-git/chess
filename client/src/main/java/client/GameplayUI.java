@@ -32,38 +32,55 @@ public class GameplayUI implements ServerMessageObserver {
         // return when the user leaves
         boolean result = true;
         while (result) {
-            System.out.println("[CHESS] >>> ");
+            System.out.print("[CHESS] >>> ");
             String line = scanner.nextLine();
             String[] tokens = line.trim().split("\\s+");
             String command = tokens[0].toLowerCase();
-            result = gameplay(command, tokens);
+            result = gameplay(command, tokens, scanner);
         }
         return;
 
     }
-    private boolean gameplay(String command, String[] tokens) {
+    private boolean gameplay(String command, String[] tokens, Scanner scanner) {
         switch (command) {
             case "help" -> {help();}
             case "highlight" -> {}
             case "resign" -> {
+                System.out.println("Are you sure you want to resign? <YES> || <NO>");
+                String line = scanner.nextLine();
+                tokens = line.trim().split("\\s+");
+                String newCommand = tokens[0].toLowerCase();
+                if (!newCommand.equals("yes")) {
+                    return true;
+                }
                 try {
                     facade.resign(authToken, gameID);
+                    System.out.println("You have resigned.");
                 } catch (ResponseException e) {
                     System.out.println(e.getMessage());
                 }
-                System.out.println("You have resigned.");
+
             }
             case "move" -> {}
             case "leave" -> {
                 try {
                     facade.leave(authToken, gameID);
+                    System.out.println("Left game.");
                 } catch (ResponseException e) {
                     System.out.println(e.getMessage());
                 }
-                System.out.println("Left game.");
+
                 return false;
                 }
-            case "redraw" -> {printBoard(game.getBoard(), color);}
+            case "redraw" -> {
+                if (game == null) {
+                    System.out.println("Board not loaded.");
+                    return true;
+                }
+                printBoard(game.getBoard(), perspective());}
+            case null, default -> {
+                System.out.println("Did not understand. Please type help to get a list of commands.");
+            }
         }
         return true;
     }
@@ -74,6 +91,12 @@ public class GameplayUI implements ServerMessageObserver {
             case NOTIFICATION -> System.out.println(((NotificationMessage) message).getMessage());
             case ERROR -> System.out.println(((ErrorMessage) message).getError());
         }
+    }
+    private ChessGame.TeamColor perspective() {
+        if (color != null) {
+            return null;
+        }
+        return game.getTeamTurn();
     }
     private void help() {
         System.out.println(SET_TEXT_COLOR_BLUE + "redraw" + RESET_TEXT_COLOR + " - Redraws the chess board\n" +
