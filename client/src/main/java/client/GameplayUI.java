@@ -1,6 +1,8 @@
 package client;
 
 import chess.ChessGame;
+import chess.ChessMove;
+import chess.ChessPosition;
 import websocket.messages.ErrorMessage;
 import websocket.messages.LoadGameMessage;
 import websocket.messages.NotificationMessage;
@@ -19,12 +21,11 @@ public class GameplayUI implements ServerMessageObserver {
     private final int gameID;
     private final ChessGame.TeamColor color;
     private ChessGame game;
-    public GameplayUI(ServerFacade facade, String authToken, int gameID, ChessGame.TeamColor color, ChessGame game) {
+    public GameplayUI(ServerFacade facade, String authToken, int gameID, ChessGame.TeamColor color) {
         this.facade = facade;
         this.authToken = authToken;
         this.gameID = gameID;
         this.color = color;
-        this.game = game;
     }
     public void run(Scanner scanner) throws ResponseException {
         facade.connect(authToken, gameID, this);
@@ -61,7 +62,19 @@ public class GameplayUI implements ServerMessageObserver {
                 }
 
             }
-            case "move" -> {}
+            case "move" -> {
+                if (tokens.length < 3) {
+                    System.out.println("Error: Missing details");
+                }
+                try {
+                    ChessMove move = new ChessMove(interpretPosition(tokens[1]), interpretPosition(tokens[2]));
+                    facade.makeMove(authToken, gameID, move);
+                } catch (NumberFormatException e) {
+                    System.out.println("Error: Could not understand position");
+                } catch (ResponseException e) {
+                    System.out.println(e.getMessage());
+                }
+            }
             case "leave" -> {
                 try {
                     facade.leave(authToken, gameID);
@@ -84,17 +97,29 @@ public class GameplayUI implements ServerMessageObserver {
         }
         return true;
     }
+    private ChessPosition interpretPosition(String position) throws NumberFormatException {
+        char[] chars = position.toCharArray();
+        if (chars.length > 2) {
+            throw new NumberFormatException();
+        }
+        int row = chars[0] - 'a';
+        int col = chars[1] - '0';
+        if (row < 0 || col < 0 || row > 7 || col > 7) {
+            throw new NumberFormatException();
+        }
+        return new ChessPosition(row, col);
+    }
     @Override
     public void notify(ServerMessage message) {
         switch (message.getServerMessageType()) {
-            case LOAD_GAME -> { game = ((LoadGameMessage) message).getGame(); printBoard(game.getBoard(),color); }
+            case LOAD_GAME -> { game = ((LoadGameMessage) message).getGame(); printBoard(game.getBoard(),perspective()); }
             case NOTIFICATION -> System.out.println(((NotificationMessage) message).getMessage());
             case ERROR -> System.out.println(((ErrorMessage) message).getError());
         }
     }
     private ChessGame.TeamColor perspective() {
         if (color != null) {
-            return null;
+            return color;
         }
         return game.getTeamTurn();
     }
