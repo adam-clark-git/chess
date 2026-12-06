@@ -27,23 +27,26 @@ public class BoardRenderer {
         List<String> letters = new ArrayList<>(List.of("a","b","c","d","e","f","g","h"));
         for (int i = 0; i <= 9; i++) {
             for (int j = 0; j <= 9; j++) {
-                boolean highlight = false;
-                for (ChessPosition position : positions) {
-                    if (color.equals(ChessGame.TeamColor.BLACK)) {
-                        if (i == position.getRow() && 9-j == position.getColumn()) {
-                            highlight = true;
-                        }
-                    } else {
-                        if (9-i == position.getRow() && j == position.getColumn()) {
-                            highlight = true;
-                        }
-                    }
-                }
+                boolean highlight = highlightDecide(positions,color,i,j);
                 printPosition(i,j,board,color,letters, highlight);
             }
             System.out.println();
         }
         System.out.print(RESET_BG_COLOR);
+    }
+    private static boolean highlightDecide(Collection<ChessPosition> positions, ChessGame.TeamColor color, int i, int j) {
+        for (ChessPosition position : positions) {
+            if (color.equals(ChessGame.TeamColor.BLACK)) {
+                if (i == position.getRow() && 9-j == position.getColumn()) {
+                     return true;
+                }
+            } else {
+                if (9-i == position.getRow() && j == position.getColumn()) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
     private static void printPosition(int i, int j, ChessBoard board, ChessGame.TeamColor color, List<String> letters, boolean highlight) {
         if (i > 0 && i < 9 && j > 0 && j < 9) {

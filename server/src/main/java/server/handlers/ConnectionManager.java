@@ -26,14 +26,14 @@ public class ConnectionManager {
             game.remove(ctx);
         }
     }
-    public void broadcast(int gameID, WsContext exclude, String Json) {
+    public void broadcast(int gameID, WsContext exclude, String json) {
         Set<WsContext> game = games.get(gameID);
         if (game == null) {
             return;
         }
         for (WsContext connection : game) {
             if (connection.session.isOpen() && (exclude == null || !connection.equals(exclude))) {
-                connection.send(Json);
+                connection.send(json);
             }
         }
     }

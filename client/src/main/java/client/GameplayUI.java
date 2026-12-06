@@ -144,11 +144,13 @@ public class GameplayUI implements ServerMessageObserver {
     }
     private void help() {
         System.out.println(SET_TEXT_COLOR_BLUE + "redraw" + RESET_TEXT_COLOR + " - Redraws the chess board\n" +
-                    SET_TEXT_COLOR_BLUE + "leave" + RESET_TEXT_COLOR + " - Removes the player from the game\n" +
-                    SET_TEXT_COLOR_BLUE + "move <START_POSITION> <END_POSITION>" + RESET_TEXT_COLOR + " - Moves a piece to a position if it's your turn\n" +
-                    SET_TEXT_COLOR_BLUE + "resign" + RESET_TEXT_COLOR + " - Forfeit the game\n" +
-                    SET_TEXT_COLOR_BLUE + "help" + RESET_TEXT_COLOR + " - Displays possible commands\n" +
-                    SET_TEXT_COLOR_BLUE + "highlight <START_POSITION>" + RESET_TEXT_COLOR + " - Highlights all positions targeted piece can move.\n" );
+        SET_TEXT_COLOR_BLUE + "leave" + RESET_TEXT_COLOR + " - Removes the player from the game\n" +
+        SET_TEXT_COLOR_BLUE + "move <START_POSITION> <END_POSITION>" + RESET_TEXT_COLOR +
+        " - Moves a piece to a position if it's your turn\n" +
+        SET_TEXT_COLOR_BLUE + "resign" + RESET_TEXT_COLOR + " - Forfeit the game\n" +
+        SET_TEXT_COLOR_BLUE + "help" + RESET_TEXT_COLOR + " - Displays possible commands\n" +
+        SET_TEXT_COLOR_BLUE + "highlight <START_POSITION>" + RESET_TEXT_COLOR +
+        " - Highlights all positions targeted piece can move.\n" );
     }
 
 }
