@@ -15,6 +15,7 @@ public class ClientMain {
     private boolean loggedIn;
     private String authToken;
     private List<GameData> games = new ArrayList<>();
+    private Scanner scanner;
     public ClientMain() {
         facade = new ServerFacade(8080);
         loggedIn = false;
@@ -27,7 +28,7 @@ public class ClientMain {
     private void client() {
         System.out.print(ERASE_SCREEN);
         System.out.println("♕ 240 Chess Client: type Help to get started");
-        Scanner scanner = new Scanner(System.in);
+        scanner = new Scanner(System.in);
         while (true) {
             if (!loggedIn) {
                 System.out.print("[LOGGED_OUT] >>> ");
@@ -116,7 +117,7 @@ public class ClientMain {
                     if (gameNum < games.size() && gameNum >= 0) {
                         facade.joinGame(authToken, color, games.get(gameNum).gameID());
                         System.out.println("Game joined.");
-                        printBoard(games.get(gameNum).game().getBoard(), color);
+                        new GameplayUI(facade, authToken, games.get(gameNum).gameID(), color).run(scanner);
                     } else {
                         System.out.println("Error: No game at that id");
                     }
@@ -136,14 +137,14 @@ public class ClientMain {
                 int gameNum = Integer.parseInt(tokens[1]) - 1;
                 if (gameNum < games.size() && gameNum >= 0) {
                     GameData game = games.get(gameNum);
-                    printBoard(game.game().getBoard(), ChessGame.TeamColor.WHITE);
-                    System.out.println("^ White, V Black");
-                    printBoard(game.game().getBoard(), ChessGame.TeamColor.BLACK);
+                    new GameplayUI(facade, authToken, games.get(gameNum).gameID(), null).run(scanner);
                 } else {
                     System.out.println("Error: no game in list.");
                 }
             } catch (NumberFormatException e) {
                 System.out.println("Error: Observe must match the format: observe <ID> ");
+            } catch (ResponseException e) {
+                System.out.println(e.getMessage());
             }
         }
         else if (command.equals("list")) {
