@@ -32,8 +32,8 @@ public class ChessPosition {
     }
     @Override
     public String toString() {
-        char rowL = (char) (row + 0x61);
-        return rowL + "" + col;
+        char colL = (char) (col + 0x61 - 1);
+        return colL+""+row;
     }
     /**
      * @return which row this position is in
