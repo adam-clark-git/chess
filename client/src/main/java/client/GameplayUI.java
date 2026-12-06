@@ -8,9 +8,12 @@ import websocket.messages.LoadGameMessage;
 import websocket.messages.NotificationMessage;
 import websocket.messages.ServerMessage;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Scanner;
 
 import static client.BoardRenderer.printBoard;
+import static client.BoardRenderer.printHighlightBoard;
 import static ui.EscapeSequences.RESET_TEXT_COLOR;
 import static ui.EscapeSequences.SET_TEXT_COLOR_BLUE;
 
@@ -45,7 +48,18 @@ public class GameplayUI implements ServerMessageObserver {
     private boolean gameplay(String command, String[] tokens, Scanner scanner) {
         switch (command) {
             case "help" -> {help();}
-            case "highlight" -> {}
+            case "highlight" -> {
+                if (tokens.length < 2) {
+                    System.out.println("Error: Missing details");
+                    return true;
+                }
+                try {
+                    Collection<ChessMove> moves = game.validMoves(interpretPosition(tokens[1]));
+                    printHighlightBoard(game.getBoard(),perspective(),moves);
+                } catch (NumberFormatException e) {
+                    System.out.println("Error: Could not understand position");
+                }
+            }
             case "resign" -> {
                 System.out.println("Are you sure you want to resign? <YES> || <NO>");
                 String line = scanner.nextLine();
