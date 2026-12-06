@@ -96,7 +96,7 @@ public class GameplayService {
         try {
             trueGame.makeMove(move);
         } catch (InvalidMoveException e) {
-            throw new DataAccessException("Move is invalid");
+            throw new DataAccessException(e.getMessage());
         }
 
 
