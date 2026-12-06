@@ -65,6 +65,7 @@ public class GameplayUI implements ServerMessageObserver {
             case "move" -> {
                 if (tokens.length < 3) {
                     System.out.println("Error: Missing details");
+                    return true;
                 }
                 try {
                     ChessMove move = new ChessMove(interpretPosition(tokens[1]), interpretPosition(tokens[2]));
@@ -99,20 +100,24 @@ public class GameplayUI implements ServerMessageObserver {
     }
     private ChessPosition interpretPosition(String position) throws NumberFormatException {
         char[] chars = position.toCharArray();
-        if (chars.length > 2) {
+        if (chars.length != 2) {
             throw new NumberFormatException();
         }
-        int row = chars[0] - 'a';
-        int col = chars[1] - '0';
-        if (row < 0 || col < 0 || row > 7 || col > 7) {
+        int col = chars[0] - 'a'+1;
+        int row = chars[1] - '0';
+        if (row < 1 || col < 1 || row > 8 || col > 8) {
             throw new NumberFormatException();
         }
+        System.out.println(new ChessPosition(row, col).toString());
         return new ChessPosition(row, col);
     }
     @Override
     public void notify(ServerMessage message) {
         switch (message.getServerMessageType()) {
-            case LOAD_GAME -> { game = ((LoadGameMessage) message).getGame(); printBoard(game.getBoard(),perspective()); }
+            case LOAD_GAME -> { game = ((LoadGameMessage) message).getGame();
+                System.out.println();
+                printBoard(game.getBoard(),perspective());
+                System.out.print("[CHESS] >>> ");}
             case NOTIFICATION -> System.out.println(((NotificationMessage) message).getMessage());
             case ERROR -> System.out.println(((ErrorMessage) message).getError());
         }
